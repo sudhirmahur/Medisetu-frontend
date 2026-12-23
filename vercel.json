@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://medisetu-backend-vrgm.onrender.com/"
+      "destination": "https://medisetu-backend-vrgm.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
