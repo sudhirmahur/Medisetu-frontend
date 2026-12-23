@@ -63,7 +63,7 @@ export default function Dashboard() {
           {history.loading ? <SkeletonList rows={3} height={56} /> : history.data?.data.length ? (
             <div className="list">
               {history.data.data.map((h) => (
-                <Link key={h.id} to={`/media?url=${encodeURIComponent(h.originalUrl)}`} className="list-item">
+                <Link key={h.id} to={`/media?link=${encodeURIComponent(h.originalUrl)}`} className="list-item">
                   <Thumb src={h.media?.thumbnail} category={h.media?.category} />
                   <span className="grow"><b>{h.title || h.originalUrl}</b><small>{h.action} · {h.source} · {timeAgo(h.createdAt)}</small></span>
                   <ArrowRight size={16} className="faint" />

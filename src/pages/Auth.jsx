@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 import HeroBg from '../components/HeroBg';
 import { Logo } from '../components/ui';
+import { PublicBottomNav } from '../components/Layouts';
 import { api, friendlyError } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -18,6 +19,7 @@ function AuthFrame({ title, subtitle, children, footer }) {
         {children}
         {footer && <p className="muted" style={{ textAlign: 'center', fontSize: '.92rem' }}>{footer}</p>}
       </motion.div>
+      <PublicBottomNav />
     </div>
   );
 }

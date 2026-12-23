@@ -16,6 +16,7 @@ export default function History() {
   const { data, loading, reload } = useFetch(() => api('/history', { query: { ...f, q, page, limit: 15 } }), [q, f.source, f.from, f.to, page]);
   const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setPage(1); };
   const items = data?.data || [];
+  const filtered = !!(q || f.source || f.from || f.to);
 
   const remove = async (id) => { try { await api(`/history/${id}`, { method: 'DELETE' }); reload(); } catch (e) { toast.error(friendlyError(e)); } };
   const clear = async () => { try { await api('/history', { method: 'DELETE' }); setConfirm(false); toast.success('History cleared.'); reload(); } catch (e) { toast.error(friendlyError(e)); } };
@@ -31,14 +32,14 @@ export default function History() {
         {items.length > 0 && <button className="btn btn-sm btn-danger" onClick={() => setConfirm(true)}><Trash2 size={15} />Clear all</button>}
       </div>
       {loading ? <SkeletonList rows={6} height={64} /> : !items.length ? (
-        <div className="card"><Empty icon={HistoryIcon} title="No history found" text="Processed links appear here. You can turn history off in Settings → Privacy." /></div>
+        <div className="card"><Empty icon={HistoryIcon} title={filtered ? 'No matches' : 'No history found'} text={filtered ? 'Nothing in your history fits these filters.' : 'Processed links appear here. You can turn history off in Settings → Privacy.'} /></div>
       ) : (
         <div className="list">
           {items.map((h) => (
             <div key={h.id} className="list-item">
               <Thumb src={h.media?.thumbnail} category={h.media?.category} />
               <span className="grow"><b>{h.title || h.originalUrl}</b><small>{h.action} · {h.media?.sourceName || h.source} · <span title={formatDate(h.createdAt, true)}>{timeAgo(h.createdAt)}</span></small></span>
-              <Link className="icon-btn" aria-label="Inspect again" to={`/media?url=${encodeURIComponent(h.originalUrl)}`}><RotateCw size={17} /></Link>
+              <Link className="icon-btn" aria-label="Inspect again" to={`/media?link=${encodeURIComponent(h.originalUrl)}`}><RotateCw size={17} /></Link>
               <button className="icon-btn" aria-label="Delete entry" onClick={() => remove(h.id)}><Trash2 size={17} /></button>
             </div>
           ))}

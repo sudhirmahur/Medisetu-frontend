@@ -45,7 +45,7 @@ function Preview({ media, user, onFavorite, favorited, onDownload, downloading }
           {media.canDownload && (user ? (
             <button className="btn btn-primary" onClick={onDownload} disabled={downloading}>{downloading ? <span className="spinner" /> : <Download size={16} />}Save file</button>
           ) : (
-            <Link className="btn btn-primary" to="/login" state={{ from: `/media?url=${encodeURIComponent(media.originalUrl)}` }}><LogIn size={16} />Sign in to save</Link>
+            <Link className="btn btn-primary" to="/login" state={{ from: `/media?link=${encodeURIComponent(media.originalUrl)}` }}><LogIn size={16} />Sign in to save</Link>
           ))}
           <button className="btn" onClick={copy}><Copy size={16} />Copy link</button>
           {user && media.id && <button className="btn" onClick={onFavorite} disabled={favorited}>{favorited ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}{favorited ? 'Saved' : 'Add to library'}</button>}
@@ -60,7 +60,7 @@ export default function Media() {
   const { user } = useAuth();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const [url, setUrl] = useState(params.get('url') || '');
+  const [url, setUrl] = useState(params.get('link') || '');
   const [state, setState] = useState({ busy: false, media: null, error: null });
   const [favorited, setFavorited] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -70,7 +70,7 @@ export default function Media() {
   const inspect = useCallback(async (u) => {
     setState({ busy: true, media: null, error: null });
     setFavorited(false);
-    setParams({ url: u }, { replace: true });
+    setParams({ link: u }, { replace: true });
     try {
       const r = await api('/media/inspect', { method: 'POST', body: { url: u } });
       setState({ busy: false, media: r.data.media, error: null });
@@ -81,7 +81,7 @@ export default function Media() {
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
-    if (params.get('url')) inspect(params.get('url'));
+    if (params.get('link')) inspect(params.get('link'));
   }, []); // eslint-disable-line
 
   const favorite = async () => {

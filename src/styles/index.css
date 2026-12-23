@@ -477,3 +477,11 @@ h1 { font-size: clamp(1.4rem, 3.2vw, 1.9rem); } h2 { font-size: 1.1rem; } h3 { f
 th { font-size: .7rem; } table { font-size: .8rem; } .prose { font-size: .88rem; } .footer-grid a, .footer-brand, .footer-bottom { font-size: .78rem; }
 .preview h2 { font-size: clamp(1rem, 2.2vw, 1.25rem); } .meta { font-size: .8rem; }
 @media (max-width: 520px) { .hero h1 { font-size: clamp(1.7rem, 8.6vw, 2.1rem); } .container { width: calc(100% - 28px); } }
+
+/* grid/flex children must be allowed to shrink so wide tables scroll inside their card instead of stretching the page */
+.content > *, .bento-dash > *, .two-col > *, .toolbar > *, .hero-grid > *, .grid-cards > * { min-width: 0; }
+.table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+.auth-page { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 40px); }
+@media (min-width: 1000px) { .auth-page { padding-bottom: 40px; } }
+.content { grid-template-columns: minmax(0, 1fr); }
+.tabs { width: auto; max-width: 100%; }

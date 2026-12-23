@@ -36,7 +36,7 @@ export const categoryIcon = { video: Film, audio: Music, image: ImageIcon, docum
 export function Thumb({ src, category = 'other', className = 'thumb-sm', size = 18, children }) {
   const [bad, setBad] = useState(false);
   const Icon = categoryIcon[category] || Link2;
-  useEffect(() => setBad(false), [src]);
+  useEffect(() => { setBad(false); }, [src]);
   if (src && !bad) return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className={className} onError={() => setBad(true)} />;
   return <div className={className}><Icon size={size} />{children}</div>;
 }

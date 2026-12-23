@@ -24,6 +24,7 @@ export default function Library() {
     try { await api(`/favorites/${item.id}`, { method: 'PATCH', body: { folder: folder.trim() } }); reload(); } catch (e) { toast.error(friendlyError(e)); }
   };
   const items = data?.data || [];
+  const filtered = !!(q || f.category || f.folder || f.from || f.to);
 
   return (
     <>
@@ -46,7 +47,9 @@ export default function Library() {
       </div>
 
       {loading ? <SkeletonList rows={4} height={view === 'grid' ? 120 : 64} /> : !items.length ? (
-        <div className="card"><Empty icon={Bookmark} title="Nothing saved yet" text="Use “Add to library” on any inspected link to keep it here." action={<Link to="/media" className="btn btn-primary btn-sm">Inspect a link</Link>} /></div>
+        <div className="card">filtered
+          ? <Empty icon={Search} title="No matches" text="Nothing in your library fits these filters." action={<button className="btn btn-sm" onClick={() => { setF({ q: '', category: '', folder: '', sort: 'newest', from: '', to: '' }); setPage(1); }}>Clear filters</button>} />
+          : <Empty icon={Bookmark} title="Nothing saved yet" text="Use “Add to library” on any inspected link to keep it here." action={<Link to="/media" className="btn btn-primary btn-sm">Inspect a link</Link>} /></div>
       ) : view === 'grid' ? (
         <div className="grid-cards">
           {items.map((it) => (
