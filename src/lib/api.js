@@ -77,4 +77,6 @@ export async function api(path, { method = 'GET', body, query, retry = true, sig
   return json;
 }
 
-export const downloadFileUrl = (id, ticket) => `${BASE}/downloads/${id}/file?ticket=${encodeURIComponent(ticket)}`;
+// Optional: stream big files straight from the API host instead of through the Vercel proxy.
+const FILE_BASE = import.meta.env.VITE_DIRECT_API_URL ? `${import.meta.env.VITE_DIRECT_API_URL.replace(/\/$/, '')}/api/v1` : BASE;
+export const downloadFileUrl = (id, ticket) => `${FILE_BASE}/downloads/${id}/file?ticket=${encodeURIComponent(ticket)}`;

@@ -14,14 +14,21 @@ export function AuthProvider({ children }) {
     setAuthLostHandler(() => { setHint(false); setUser(null); });
     // Only try to restore a session if this browser has signed in before (avoids a pointless 401 for guests).
     if (!hasHint()) { setLoading(false); return; }
-    restoreSession()
-      .then((d) => setUser(d.user))
-      .catch((err) => {
-        // Only a real 401/403 means "signed out". Rate limits or a flaky network must not log the person out.
-        if (err?.status === 401 || err?.status === 403) setHint(false);
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
+    let cancelled = false;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // Free hosts (e.g. Render) can take ~30-60 s to wake up: retry transient failures instead of logging the user out.
+    (async () => {
+      for (let attempt = 0; attempt < 8 && !cancelled; attempt += 1) {
+        try { const d = await restoreSession(); if (!cancelled) setUser(d.user); break; }
+        catch (err) {
+          if (err?.status === 401 || err?.status === 403) { setHint(false); setUser(null); break; }
+          if (attempt === 7) { setUser(null); break; }
+          await wait(attempt === 0 ? 1500 : 5000);
+        }
+      }
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const applySession = useCallback((data) => { setAccessToken(data.accessToken); setHint(true); setUser(data.user); return data.user; }, []);
