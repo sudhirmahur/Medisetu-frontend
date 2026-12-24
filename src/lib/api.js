@@ -1,4 +1,8 @@
-const BASE = `${(import.meta.env.VITE_API_URL || '').replace(/\/$/, '')}/api/v1`;
+// The API is ALWAYS called same-origin (`/api/v1`): Vite proxies it in dev and vercel.json rewrites it to the backend in production.
+// That keeps the refresh cookie first-party so sessions survive a page refresh. A stale VITE_API_URL is therefore ignored,
+// unless you deliberately opt in to cross-site calls with VITE_CROSS_SITE_API=true (not recommended: browsers block the cookie).
+const CROSS_SITE = import.meta.env.VITE_CROSS_SITE_API === 'true';
+const BASE = `${CROSS_SITE ? (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') : ''}/api/v1`;
 
 let accessToken = null;
 let refreshing = null;
